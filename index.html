@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f0e7">
+  <meta name="description" content="Design your own elemental creature, evolve it with credits and share it in the field guide.">
+  <title>Fakemon Workshop</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="parts.js"></script>
+  <script type="module" src="workshop.js"></script>
+</head>
+<body>
+  <header class="top shell">
+    <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">✦</span><span>FAKEMON<span>WORKSHOP</span></span></a>
+    <nav aria-label="Workshop">
+      <button type="button" id="workshop-tab" aria-current="page">Workshop</button>
+      <button type="button" id="dex-tab">My Dex <span id="dex-count">0</span></button>
+    </nav>
+    <button type="button" id="wallet-open" class="wallet-pill"><span aria-hidden="true">✦</span> <span id="balance">0</span> credits</button>
+  </header>
+  <main class="shell">
+    <section id="workshop" aria-labelledby="workshop-title">
+      <div class="intro">
+        <div><h1 id="workshop-title">Build a Fakemon<span>.</span></h1><p>Design a creature. Give it a name. See what it can become.</p></div>
+        <button type="button" id="randomise" class="outline"><span aria-hidden="true">↻</span> Surprise me</button>
+      </div>
+      <div class="lab">
+        <div class="specimen" id="specimen">
+          <div class="scene" id="scene">
+            <div class="scene-top"><span id="preview-type"></span><span id="preview-stage"></span></div>
+            <div class="orbit orbit-large" aria-hidden="true"></div><div class="orbit orbit-small" aria-hidden="true"></div>
+            <div class="star star-one" aria-hidden="true">✦</div><div class="star star-two" aria-hidden="true">✦</div><div class="star star-three" aria-hidden="true">✧</div>
+            <div class="creature" id="preview" role="img"></div>
+            <div class="scene-bottom"><strong id="preview-name"></strong><span id="preview-power"></span></div>
+          </div>
+          <div class="specimen-actions">
+            <button type="button" class="outline" id="evolve">Evolve</button>
+            <button type="button" class="primary" id="save">Save to Dex <span aria-hidden="true">↗</span></button>
+          </div>
+          <p class="status" id="status" aria-live="polite"></p>
+        </div>
+        <section class="designer" aria-labelledby="design-title">
+          <h2 id="design-title">Design bench</h2>
+          <div class="name-row">
+            <label>Creature name <input id="name" type="text" maxlength="24" spellcheck="false" autocomplete="off"></label>
+            <button type="button" class="outline" id="name-roll" aria-label="Roll a creature name">↻</button>
+          </div>
+          <fieldset><legend>Element</legend><div id="elements" class="elements"></div></fieldset>
+          <div id="part-tabs" class="part-tabs" aria-label="Design options"></div>
+          <fieldset class="part-fieldset"><legend id="part-legend">Body</legend><div id="part-options" class="part-options"></div></fieldset>
+          <section id="colour-options" class="colours" hidden></section>
+        </section>
+      </div>
+    </section>
+    <section id="dex" hidden>
+      <div class="intro">
+        <div><h1>My Dex<span>.</span></h1><p>Open a creature to keep designing it or share its field card.</p></div>
+        <button type="button" id="new-specimen" class="primary">New creature <span aria-hidden="true">+</span></button>
+      </div>
+      <p id="dex-empty">When you save your first Fakemon, it’ll appear here.</p>
+      <div id="dex-grid" class="dex-grid"></div>
+    </section>
+    <section id="showcase" hidden>
+      <div class="intro"><div><h1 id="showcase-title"></h1><p id="showcase-details"></p></div><a class="outline" href="./">Build your own <span aria-hidden="true">↗</span></a></div>
+      <div class="scene showcase-scene" id="showcase-scene">
+        <div class="orbit orbit-large" aria-hidden="true"></div><div class="orbit orbit-small" aria-hidden="true"></div>
+        <div class="star star-one" aria-hidden="true">✦</div><div class="star star-two" aria-hidden="true">✦</div>
+        <div class="creature" id="showcase-art" role="img"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="shell"><a href="parent.html">Parent credits <span aria-hidden="true">↗</span></a></footer>
+  <dialog id="wallet" aria-labelledby="wallet-title">
+    <div class="dialog-head"><h2 id="wallet-title">Your credits</h2><button type="button" class="outline close-dialog" aria-label="Close credits">×</button></div>
+    <p id="wallet-summary"></p>
+    <form id="redeem-form">
+      <label for="grant-code">Parent credit code or link</label>
+      <input id="grant-code" type="text" autocomplete="off" spellcheck="false" required>
+      <button type="submit" class="primary">Redeem credits</button>
+    </form>
+    <p id="wallet-status" class="status" role="status"></p>
+    <ul id="ledger" class="ledger"></ul>
+  </dialog>
+  <dialog id="share-dialog" aria-labelledby="share-title">
+    <div class="dialog-head"><h2 id="share-title">Share field card</h2><button type="button" class="outline close-dialog" aria-label="Close sharing">×</button></div>
+    <p>Anyone with this link can see this version of the creature.</p>
+    <label for="share-url">Field card link</label>
+    <input id="share-url" readonly type="url">
+    <button type="button" class="primary" id="copy-share">Copy link</button>
+    <p class="status" id="share-status" role="status"></p>
+  </dialog>
+</body>
+</html>
