@@ -32,6 +32,7 @@ targets:
           - UIInterfaceOrientationLandscapeRight
     settings:
       base:
+        TARGETED_DEVICE_FAMILY: "2"
         PRODUCT_BUNDLE_IDENTIFIER: com.silkyrich.FakemonWorkshop
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   FakemonWorkshopUITests:
@@ -43,6 +44,7 @@ targets:
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "2"
         PRODUCT_BUNDLE_IDENTIFIER: com.silkyrich.FakemonWorkshop.UITests
 schemes:
   FakemonWorkshop:
