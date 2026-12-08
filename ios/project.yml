@@ -1,0 +1,56 @@
+name: FakemonWorkshop
+options:
+  deploymentTarget:
+    iOS: "27.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "2"
+    DEVELOPMENT_TEAM: J5L34SJZF2
+    CODE_SIGN_STYLE: Automatic
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  FakemonWorkshop:
+    type: application
+    platform: iOS
+    sources:
+      - FakemonWorkshop
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: Fakemon Workshop
+        UILaunchScreen: {}
+        UIApplicationSupportsIndirectInputEvents: true
+        CFBundleURLTypes:
+          - CFBundleURLName: com.silkyrich.FakemonWorkshop
+            CFBundleURLSchemes: [fakemonworkshop]
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.silkyrich.FakemonWorkshop
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+  FakemonWorkshopUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [Tests]
+    dependencies:
+      - target: FakemonWorkshop
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.silkyrich.FakemonWorkshop.UITests
+schemes:
+  FakemonWorkshop:
+    build:
+      targets:
+        FakemonWorkshop: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [FakemonWorkshopUITests]

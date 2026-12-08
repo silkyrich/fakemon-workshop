@@ -1,0 +1,17 @@
+{
+  "name": "fakemon-portraits",
+  "main": "portrait-worker.js",
+  "compatibility_date": "2026-12-08",
+  "account_id": "b306b1f03a33077c78a3fecccaf8dc8c",
+  "workers_dev": true,
+  "preview_urls": false,
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true, "traces": { "enabled": true } },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "fakemon-portraits",
+      "database_id": "122fa1ff-cc5d-49d6-b469-dd2481d9d97e"
+    }
+  ]
+}

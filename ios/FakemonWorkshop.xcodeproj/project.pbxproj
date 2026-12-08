@@ -1,0 +1,431 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1A1D1C005756418AAF166D1D /* FakemonApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16ACC8F5F3F0743F7FD89AAB /* FakemonApp.swift */; };
+		25F647551153029CAD36279D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 431755D4A882F27D5EEE2E1C /* Assets.xcassets */; };
+		66F6F1950691698E886C3539 /* WorkshopService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C57DDE8BF66554AD80D7CC37 /* WorkshopService.swift */; };
+		7AD9297BD53F322CF4E959DB /* FakemonWorkshopUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AED42D59A30666CA3DDB34A7 /* FakemonWorkshopUITests.swift */; };
+		9BA3590E2D118E8514F4A435 /* WorkshopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9CFBC6A59F5E1938BE3BB7 /* WorkshopView.swift */; };
+		D7E004389E1297F56E611633 /* CreatureDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB9FDE526B743D06281E53E /* CreatureDesign.swift */; };
+		EE1ACA6971E41C68A96AFD2F /* CreatureArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25664BC24D5D4760C19EEF5E /* CreatureArt.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		981081484F77C2039D194500 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 28005D1C130FAC0892D7C148 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F16A060F5032A328D0F0670E;
+			remoteInfo = FakemonWorkshop;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		164902782C24FDC35A76468B /* FakemonWorkshopUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = FakemonWorkshopUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		16ACC8F5F3F0743F7FD89AAB /* FakemonApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakemonApp.swift; sourceTree = "<group>"; };
+		25664BC24D5D4760C19EEF5E /* CreatureArt.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureArt.swift; sourceTree = "<group>"; };
+		431755D4A882F27D5EEE2E1C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		AED42D59A30666CA3DDB34A7 /* FakemonWorkshopUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakemonWorkshopUITests.swift; sourceTree = "<group>"; };
+		BB9CFBC6A59F5E1938BE3BB7 /* WorkshopView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkshopView.swift; sourceTree = "<group>"; };
+		C57DDE8BF66554AD80D7CC37 /* WorkshopService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkshopService.swift; sourceTree = "<group>"; };
+		DFB9FDE526B743D06281E53E /* CreatureDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureDesign.swift; sourceTree = "<group>"; };
+		FE709841F66D7334A358B6D5 /* FakemonWorkshop.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FakemonWorkshop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		01EBAB011F80BB850B40EA86 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				FE709841F66D7334A358B6D5 /* FakemonWorkshop.app */,
+				164902782C24FDC35A76468B /* FakemonWorkshopUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		6742C6021D83A7A3998EEE32 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				AED42D59A30666CA3DDB34A7 /* FakemonWorkshopUITests.swift */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		9E825E9711D41838ABD0EEFE = {
+			isa = PBXGroup;
+			children = (
+				E87E869817CEF95E5CC4D919 /* FakemonWorkshop */,
+				6742C6021D83A7A3998EEE32 /* Tests */,
+				01EBAB011F80BB850B40EA86 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		E87E869817CEF95E5CC4D919 /* FakemonWorkshop */ = {
+			isa = PBXGroup;
+			children = (
+				431755D4A882F27D5EEE2E1C /* Assets.xcassets */,
+				25664BC24D5D4760C19EEF5E /* CreatureArt.swift */,
+				DFB9FDE526B743D06281E53E /* CreatureDesign.swift */,
+				16ACC8F5F3F0743F7FD89AAB /* FakemonApp.swift */,
+				C57DDE8BF66554AD80D7CC37 /* WorkshopService.swift */,
+				BB9CFBC6A59F5E1938BE3BB7 /* WorkshopView.swift */,
+			);
+			path = FakemonWorkshop;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		CB421ED6B35B68369FE888E1 /* FakemonWorkshopUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0EBF568602CBFE43A4185F56 /* Build configuration list for PBXNativeTarget "FakemonWorkshopUITests" */;
+			buildPhases = (
+				5049A79A2869B30C1362BB56 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				BC0BB597D6B2E473381945AC /* PBXTargetDependency */,
+			);
+			name = FakemonWorkshopUITests;
+			packageProductDependencies = (
+			);
+			productName = FakemonWorkshopUITests;
+			productReference = 164902782C24FDC35A76468B /* FakemonWorkshopUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		F16A060F5032A328D0F0670E /* FakemonWorkshop */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A0A26D0766862EF3896FCBF9 /* Build configuration list for PBXNativeTarget "FakemonWorkshop" */;
+			buildPhases = (
+				AA457C81BE79451FA8BA7DC0 /* Sources */,
+				C6592752B4C301D4D04A9C10 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = FakemonWorkshop;
+			packageProductDependencies = (
+			);
+			productName = FakemonWorkshop;
+			productReference = FE709841F66D7334A358B6D5 /* FakemonWorkshop.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		28005D1C130FAC0892D7C148 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					CB421ED6B35B68369FE888E1 = {
+						DevelopmentTeam = J5L34SJZF2;
+						ProvisioningStyle = Automatic;
+						TestTargetID = F16A060F5032A328D0F0670E;
+					};
+					F16A060F5032A328D0F0670E = {
+						DevelopmentTeam = J5L34SJZF2;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 617646E008C0D95184DCBE1F /* Build configuration list for PBXProject "FakemonWorkshop" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 9E825E9711D41838ABD0EEFE;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 01EBAB011F80BB850B40EA86 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F16A060F5032A328D0F0670E /* FakemonWorkshop */,
+				CB421ED6B35B68369FE888E1 /* FakemonWorkshopUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C6592752B4C301D4D04A9C10 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				25F647551153029CAD36279D /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		5049A79A2869B30C1362BB56 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7AD9297BD53F322CF4E959DB /* FakemonWorkshopUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AA457C81BE79451FA8BA7DC0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				EE1ACA6971E41C68A96AFD2F /* CreatureArt.swift in Sources */,
+				D7E004389E1297F56E611633 /* CreatureDesign.swift in Sources */,
+				1A1D1C005756418AAF166D1D /* FakemonApp.swift in Sources */,
+				66F6F1950691698E886C3539 /* WorkshopService.swift in Sources */,
+				9BA3590E2D118E8514F4A435 /* WorkshopView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		BC0BB597D6B2E473381945AC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = F16A060F5032A328D0F0670E /* FakemonWorkshop */;
+			targetProxy = 981081484F77C2039D194500 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		5C2A6005A3649AF27A46E10D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.silkyrich.FakemonWorkshop.UITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FakemonWorkshop;
+			};
+			name = Release;
+		};
+		A113B090132F6EF73E22E31C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = J5L34SJZF2;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		A514451291657B50DCC5654E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.silkyrich.FakemonWorkshop.UITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = FakemonWorkshop;
+			};
+			name = Debug;
+		};
+		A74C17D81B79B56A61949EAA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = J5L34SJZF2;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 27.0;
+				MARKETING_VERSION = 1.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		E4ABD6A8B769F0AE7B8FB27C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.silkyrich.FakemonWorkshop;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F070A3D3BC19BEFACC01B95D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.silkyrich.FakemonWorkshop;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0EBF568602CBFE43A4185F56 /* Build configuration list for PBXNativeTarget "FakemonWorkshopUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A514451291657B50DCC5654E /* Debug */,
+				5C2A6005A3649AF27A46E10D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		617646E008C0D95184DCBE1F /* Build configuration list for PBXProject "FakemonWorkshop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A113B090132F6EF73E22E31C /* Debug */,
+				A74C17D81B79B56A61949EAA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A0A26D0766862EF3896FCBF9 /* Build configuration list for PBXNativeTarget "FakemonWorkshop" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E4ABD6A8B769F0AE7B8FB27C /* Debug */,
+				F070A3D3BC19BEFACC01B95D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 28005D1C130FAC0892D7C148 /* Project object */;
+}
