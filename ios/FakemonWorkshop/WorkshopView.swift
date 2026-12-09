@@ -543,7 +543,7 @@ struct WorkshopView: View {
 
     private func colourControls(_ colours: [CreatureColour], title: String) -> some View {
         let index = colourChannel
-        VStack(alignment: .leading, spacing: 7) {
+        return VStack(alignment: .leading, spacing: 7) {
             Text(title).font(.headline)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 5)], spacing: 6) {
                 ForEach(colours, id: \.self) { colour in
