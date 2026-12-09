@@ -19,6 +19,19 @@ enum WorkshopService {
 
     struct Device: Decodable { let pass: String }
     struct Active: Decodable { let active: Bool }
+    struct Capabilities: Decodable { let renderReferences: Bool? }
+    struct IllustrationHistory: Decodable {
+        let portraits: [Illustration]
+    }
+    struct Illustration: Decodable, Identifiable {
+        let id: String
+        let state: String
+        let created: Double
+        let published: Bool
+        let styleTitle: String
+        let edition: String?
+        let region: String?
+    }
     struct Wallet: Decodable { let credits: Int }
     struct Grant: Decodable { let code: String }
     struct Portrait: Decodable { let id: String; let state: String }
@@ -26,8 +39,24 @@ enum WorkshopService {
     struct Empty: Encodable {}
     struct Reward: Encodable { let code: String }
     struct Evolution: Encodable { let creature: String; let stage: Int }
-    struct PortraitInput: Encodable { let request: String; let reference: String; let element: String; let style: String }
-    struct Publication: Encodable { let name: String; let element: String; let stage: Int }
+    struct PortraitReference: Encodable { let role: String; let reference: String }
+    struct PortraitInput: Encodable {
+        let request: String
+        let reference: String
+        let element: String
+        let style: String
+        let referenceKind: String
+        let creature: String
+        let edition: String?
+        let additionalReferences: [PortraitReference]?
+    }
+    struct Publication: Encodable {
+        let name: String
+        let element: String
+        let stage: Int
+        let edition: String?
+        let region: String?
+    }
     struct Idea: Encodable { let goal: String; let design: Design }
     struct GrantInput: Encodable { let amount: Int; let source: String; let receipt: String? }
 
@@ -75,6 +104,19 @@ enum WorkshopService {
             throw WorkshopError(error?.error ?? "The workshop could not complete that request.")
         }
         return result
+    }
+
+    static func illustrationHistory(for creature: UUID, key: String) async throws -> IllustrationHistory {
+        var target = URLComponents(url: api.appending(path: "portraits"), resolvingAgainstBaseURL: false)
+        target?.queryItems = [URLQueryItem(name: "creature", value: creature.uuidString)]
+        guard let url = target?.url else { throw WorkshopError("The illustration history could not be opened.") }
+        var request = URLRequest(url: url, timeoutInterval: 20)
+        request.setValue("Bearer " + key, forHTTPHeaderField: "Authorization")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard (response as? HTTPURLResponse)?.statusCode == 200 else {
+            throw WorkshopError("The illustration history is unavailable.")
+        }
+        return try JSONDecoder().decode(IllustrationHistory.self, from: data)
     }
 
     static func url(_ route: String, _ value: String) -> URL {

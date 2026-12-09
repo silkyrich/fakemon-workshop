@@ -34,3 +34,30 @@ CREATE TABLE IF NOT EXISTS evolution_spends (
   PRIMARY KEY (device, creature, stage)
 );
 CREATE INDEX IF NOT EXISTS reward_grants_device ON reward_grants(device);
+
+-- Kept apart from the finished image so each original reference remains independently retrievable.
+CREATE TABLE IF NOT EXISTS portrait_renders (
+  portrait_id TEXT PRIMARY KEY REFERENCES portraits(id) ON DELETE CASCADE,
+  creature TEXT,
+  style TEXT,
+  style_title TEXT,
+  element TEXT,
+  model TEXT,
+  prompt TEXT,
+  settings TEXT,
+  edition TEXT,
+  region TEXT,
+  CHECK (model IS NULL OR (
+    style IS NOT NULL AND style_title IS NOT NULL AND element IS NOT NULL
+    AND prompt IS NOT NULL AND settings IS NOT NULL
+  ))
+);
+CREATE TABLE IF NOT EXISTS portrait_render_references (
+  portrait_id TEXT NOT NULL REFERENCES portrait_renders(portrait_id) ON DELETE CASCADE,
+  position INTEGER NOT NULL CHECK (position >= 0),
+  role TEXT NOT NULL CHECK (role IN ('sculpt', 'sketch', 'photo')),
+  png TEXT NOT NULL,
+  sha256 TEXT NOT NULL,
+  PRIMARY KEY (portrait_id, position)
+);
+CREATE INDEX IF NOT EXISTS portrait_renders_creature ON portrait_renders(creature);

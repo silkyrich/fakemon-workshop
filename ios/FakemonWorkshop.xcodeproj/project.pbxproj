@@ -14,6 +14,7 @@
 		9BA3590E2D118E8514F4A435 /* WorkshopView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB9CFBC6A59F5E1938BE3BB7 /* WorkshopView.swift */; };
 		D7E004389E1297F56E611633 /* CreatureDesign.swift in Sources */ = {isa = PBXBuildFile; fileRef = DFB9FDE526B743D06281E53E /* CreatureDesign.swift */; };
 		EE1ACA6971E41C68A96AFD2F /* CreatureArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25664BC24D5D4760C19EEF5E /* CreatureArt.swift */; };
+		E90BF85AC8AB46EC8AF30401 /* StudioComponents.swift in Sources */ = {isa = PBXBuildFile; fileRef = E90BF85AC8AB46EC8AF30402 /* StudioComponents.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -36,6 +37,7 @@
 		C57DDE8BF66554AD80D7CC37 /* WorkshopService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WorkshopService.swift; sourceTree = "<group>"; };
 		DFB9FDE526B743D06281E53E /* CreatureDesign.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreatureDesign.swift; sourceTree = "<group>"; };
 		FE709841F66D7334A358B6D5 /* FakemonWorkshop.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = FakemonWorkshop.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E90BF85AC8AB46EC8AF30402 /* StudioComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StudioComponents.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -74,6 +76,7 @@
 				16ACC8F5F3F0743F7FD89AAB /* FakemonApp.swift */,
 				C57DDE8BF66554AD80D7CC37 /* WorkshopService.swift */,
 				BB9CFBC6A59F5E1938BE3BB7 /* WorkshopView.swift */,
+				E90BF85AC8AB46EC8AF30402 /* StudioComponents.swift */,
 			);
 			path = FakemonWorkshop;
 			sourceTree = "<group>";
@@ -186,6 +189,7 @@
 				1A1D1C005756418AAF166D1D /* FakemonApp.swift in Sources */,
 				66F6F1950691698E886C3539 /* WorkshopService.swift in Sources */,
 				9BA3590E2D118E8514F4A435 /* WorkshopView.swift in Sources */,
+				E90BF85AC8AB46EC8AF30401 /* StudioComponents.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

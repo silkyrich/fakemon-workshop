@@ -14,9 +14,17 @@
   <main class="shell">
     <section id="gallery">
       <h1>Fakemon<span>.</span></h1>
-      <p>Explore the original creatures published from the iPad workshop.</p>
+      <p class="intro">Explore the original creatures published from the iPad workshop.</p>
+      <fieldset id="gallery-filters" hidden>
+        <legend>Filter creatures</legend>
+        <div class="filter-fields">
+          <div><label for="edition-filter">Dex edition</label><select id="edition-filter"></select></div>
+          <div><label for="region-filter">Region</label><select id="region-filter"></select></div>
+          <div><label for="element-filter">Element</label><select id="element-filter"></select></div>
+        </div>
+      </fieldset>
       <p id="gallery-status" role="status">Loading the field guide…</p>
-      <div id="gallery-cards" class="grid"></div>
+      <div id="gallery-cards" class="edition-list"></div>
     </section>
     <section id="detail" hidden>
       <a id="back" href="./">← Field guide</a>

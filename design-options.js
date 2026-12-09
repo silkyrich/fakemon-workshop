@@ -6,7 +6,12 @@ export const partOptions = {
   tail: ["none", "curl", "fintail", "bolt", "fluff"],
   pattern: ["none", "belly", "spots", "stripes"]
 };
-export const colourOptions = ["Fern", "Gold", "Ember", "Coral", "Mist", "Tide", "Iris", "Cloud", "Slate", "Sand"];
+export const colourOptions = [
+  "Fern", "Gold", "Ember", "Coral", "Mist", "Tide", "Iris", "Cloud", "Slate", "Sand",
+  "Mint", "Teal", "Lime", "Emerald", "Forest", "Olive", "Lemon", "Amber", "Copper", "Chocolate",
+  "Rust", "Cherry", "Crimson", "Rose", "Magenta", "Plum", "Lavender", "Royal Blue",
+  "Navy", "Ice Blue", "Turquoise", "Black", "Silver", "White"
+];
 export const elementOptions = ["Grove", "Flame", "Tide", "Storm", "Cosmic"];
 export const ideaGoals = {
   dragon: "Make it look more like a little dragon, keeping the current element.",

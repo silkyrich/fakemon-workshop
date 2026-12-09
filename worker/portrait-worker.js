@@ -1,24 +1,16 @@
 import { colourOptions, elementOptions, ideaGoals, partOptions, validDesign } from "../design-options.js";
+import { imageModel, imageSettings, maxRenderInputLength, parseRenderInput } from "./render-input.js";
 
 const sites = new Set(["https://fakemon.richmorgan.co.uk", "https://silkyrich.github.io",
   "http://127.0.0.1:8739", "http://localhost:8000"]);
-const styles = {
-  animated: "expressive animated adventure game character art, bold shapes and soft detailed painted lighting",
-  field: "a beautifully painted creature field guide plate, with natural textures and soft plant detail",
-  card: "dramatically lit collectible creature portrait, rich color, polished fantasy character design"
-};
-const elements = {
-  Grove: "an emerald forest clearing", Flame: "warm volcanic rock with floating embers",
-  Tide: "a turquoise rock pool", Storm: "a twilight bluff with tiny sparks",
-  Cosmic: "a violet star-lit clearing"
-};
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const passFormat = /^FP1\.[a-f0-9]{64}$/;
 const rewardFormat = /^FR1\.[a-f0-9]{64}$/;
 const rewardSources = ["Maths", "Tutor", "Chores", "Gift", "Other"];
 const stageNames = ["Hatchling", "Vanguard", "Champion"];
+const selectGalleryCards = `SELECT g.id, g.name, g.element, g.stage, r.edition, r.region, r.style, r.style_title AS styleTitle
+  FROM gallery_entries g LEFT JOIN portrait_renders r ON r.portrait_id = g.id`;
 const encoder = new TextEncoder();
-const maxInputLength = 180_000;
 const seconds = () => Math.floor(Date.now() / 1000);
 
 const json = (value, status = 200) => Response.json(value, { status, headers: { "Cache-Control": "no-store" } });
@@ -118,53 +110,64 @@ function modelImage(encoded) {
 }
 
 async function generate(request, env, ctx, passHash) {
-  const data = await limitedJSON(request, maxInputLength + 2048);
-  if (!data || typeof data.reference !== "string" || data.reference.length > maxInputLength ||
-      !data.reference.startsWith("iVBORw0KGgo") || !Object.hasOwn(styles, data.style) ||
-      !Object.hasOwn(elements, data.element) || typeof data.request !== "string" || !uuid.test(data.request)) {
-    return problem("Choose an art style and assemble a creature first.", 400);
+  const data = await limitedJSON(request, maxRenderInputLength);
+  if (typeof data?.request !== "string" || !uuid.test(data.request) ||
+      (data.creature != null && (typeof data.creature !== "string" || !uuid.test(data.creature)))) {
+    return problem("Choose a creature to illustrate.", 400);
   }
-  let reference;
-  try {
-    reference = Uint8Array.from(atob(data.reference), character => character.charCodeAt(0));
-  } catch {
-    return problem("The creature preview could not be read. Please try again.", 400);
-  }
-  if (reference.length < 24) return problem("The creature preview was incomplete.", 400);
-  const dimensions = new DataView(reference.buffer);
-  if (dimensions.getUint32(16) !== 384 || dimensions.getUint32(20) !== 384) {
-    return problem("Use the creature preview from the workshop.", 400);
-  }
-  const previous = await env.DB.prepare("SELECT id, state FROM portraits WHERE pass_hash = ? AND request_key = ?")
-    .bind(passHash, data.request).first();
-  if (previous) return json(previous, previous.state === "pending" ? 202 : 200);
+  const creature = data.creature?.toLowerCase() ?? null;
+  const existingResult = () => env.DB.prepare(
+    "SELECT id, state, created FROM portraits WHERE pass_hash = ? AND request_key = ?"
+  ).bind(passHash, data.request).first();
 
-  const now = seconds();
+  const previous = await existingResult();
+  if (previous) return renderResponse(previous);
+
+  const render = parseRenderInput(data);
+  if (!render) return problem("Choose an art style and use 384 × 384 workshop reference images.", 400);
+  const { edition, region, error } = publicationLabels(data);
+  if (error) return error;
+
   const id = crypto.randomUUID();
-  const result = await env.DB.prepare(`INSERT INTO portraits (id, pass_hash, request_key, created, state)
-    VALUES (?, ?, ?, ?, 'pending')
-    ON CONFLICT (pass_hash, request_key) DO NOTHING`)
-    .bind(id, passHash, data.request, now).run();
-  if (!result.meta.changes) {
-    const existing = await env.DB.prepare("SELECT id, state FROM portraits WHERE pass_hash = ? AND request_key = ?")
-      .bind(passHash, data.request).first();
-    return json(existing, existing.state === "pending" ? 202 : 200);
-  }
-  const rendering = renderPortrait(env, id, data.reference, data.style, data.element);
+  const referenceStatements = await Promise.all(render.references.map(async (reference, position) => {
+    const sha256 = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", reference.bytes)));
+    return env.DB.prepare(`INSERT INTO portrait_render_references (portrait_id, position, role, png, sha256)
+      SELECT ?, ?, ?, ?, ? FROM portrait_renders WHERE portrait_id = ?`)
+      .bind(id, position, reference.role, reference.png, sha256, id);
+  }));
+  const [saved] = await env.DB.batch([
+    env.DB.prepare(`INSERT INTO portraits (id, pass_hash, request_key, created, state)
+      VALUES (?, ?, ?, ?, 'pending') ON CONFLICT (pass_hash, request_key) DO NOTHING`)
+      .bind(id, passHash, data.request, seconds()),
+    env.DB.prepare(`INSERT INTO portrait_renders (
+      portrait_id, creature, style, style_title, element, model, prompt, settings, edition, region)
+      SELECT id, ?, ?, ?, ?, ?, ?, ?, ?, ? FROM portraits WHERE id = ? AND pass_hash = ?`)
+      .bind(creature, render.style, render.styleTitle, render.element, imageModel, render.prompt,
+        JSON.stringify(imageSettings), edition, region, id, passHash),
+    ...referenceStatements
+  ]);
+  if (!saved.meta.changes) return renderResponse(await existingResult());
+
+  const rendering = renderPortrait(env, id, render);
   ctx.waitUntil(rendering);
   return json({ id, state: await rendering });
 }
 
-async function renderPortrait(env, id, reference, style, element) {
+function visibleState(row) {
+  return row.state === "pending" && row.created < seconds() - 180 ? "failed" : row.state;
+}
+
+function renderResponse(row) {
+  if (!row) return problem("Portrait not found.", 404);
+  const state = visibleState(row);
+  return json({ id: row.id, state }, state === "pending" ? 202 : 200);
+}
+
+async function renderPortrait(env, id, render) {
   try {
-    const prompt = "Illustrate the same individual original elemental creature shown in the reference image. " +
-      "Preserve its silhouette, palette, markings, face, crest, tail and any wings or crown. " +
-      "Make it a fully rendered, friendly, adventurous fantasy creature, whole body visible, centered with a little breathing room. " +
-      "Use " + styles[style] + " and set it in " + elements[element] +
-      ". One creature, clean composition, no labels, text, logos, characters from existing games, weaponry or injury.";
-    const result = await env.AI.run("openai/gpt-image-2", {
-      prompt, images: ["data:image/png;base64," + reference], quality: "high",
-      size: "1024x1024", output_format: "webp", output_compression: 85
+    const result = await env.AI.run(imageModel, {
+      prompt: render.prompt, images: render.references.map(reference => "data:image/png;base64," + reference.png),
+      ...imageSettings
     }, { gateway: { id: "ai-images-gateway", skipCache: true, collectLog: false } });
     const output = result?.result?.image ?? result?.image ?? result?.data?.[0]?.b64_json;
     let encoded = output;
@@ -211,6 +214,61 @@ function picture(row, isPublic) {
   return new Response(bytes, { headers: {
     "Content-Type": type, "X-Content-Type-Options": "nosniff",
     "Cache-Control": isPublic ? "public, max-age=3600" : "no-store"
+  } });
+}
+
+async function portraitDetails(env, device, id) {
+  const row = await env.DB.prepare(`SELECT p.id, p.state, p.created, p.published,
+    r.creature, r.style, r.style_title AS styleTitle, r.element, r.model, r.prompt, r.settings, r.edition, r.region
+    FROM portraits p LEFT JOIN portrait_renders r ON r.portrait_id = p.id
+    WHERE p.id = ? AND p.pass_hash = ?`).bind(id, device).first();
+  if (!row) return problem("Portrait not found.", 404);
+  const result = { id: row.id, state: visibleState(row) };
+  if (row.model) {
+    const references = await env.DB.prepare(`SELECT position, role, sha256
+      FROM portrait_render_references WHERE portrait_id = ? ORDER BY position`).bind(id).all();
+    result.provenance = {
+      creature: row.creature, style: row.style, styleTitle: row.styleTitle, element: row.element,
+      model: row.model, prompt: row.prompt, settings: JSON.parse(row.settings),
+      edition: row.edition, region: row.region, created: row.created, published: Boolean(row.published),
+      references: references.results
+    };
+  }
+  return json(result);
+}
+
+async function portraitHistory(env, device, query) {
+  const creature = query.get("creature")?.toLowerCase() ?? "";
+  const before = query.get("before");
+  if (!uuid.test(creature) || (before && !uuid.test(before))) return problem("Choose a creature to view its portraits.", 400);
+  const pageSize = 30;
+  const rows = await env.DB.prepare(`SELECT p.id, p.state, p.created, p.published, r.style, r.style_title AS styleTitle,
+    r.element, r.model, r.creature, r.edition, r.region
+    FROM portrait_renders r JOIN portraits p ON p.id = r.portrait_id
+    WHERE p.pass_hash = ?1 AND r.creature = ?2
+      AND (?3 IS NULL OR (p.created, p.id) < (
+        SELECT prior.created, prior.id FROM portraits prior
+        JOIN portrait_renders pr ON pr.portrait_id = prior.id
+        WHERE prior.id = ?3 AND prior.pass_hash = ?1 AND pr.creature = ?2))
+    ORDER BY p.created DESC, p.id DESC LIMIT ?4`).bind(device, creature, before, pageSize + 1).all();
+  return json({
+    portraits: rows.results.slice(0, pageSize).map(row => ({
+      id: row.id, state: visibleState(row), created: row.created, published: Boolean(row.published),
+      style: row.style, styleTitle: row.styleTitle, element: row.element, model: row.model,
+      creature: row.creature, edition: row.edition, region: row.region
+    })),
+    next: rows.results.length > pageSize ? rows.results[pageSize - 1].id : null
+  });
+}
+
+async function originalReference(env, device, id, position) {
+  const row = await env.DB.prepare(`SELECT r.png, r.sha256 FROM portrait_render_references r
+    JOIN portraits p ON p.id = r.portrait_id WHERE p.pass_hash = ? AND p.id = ? AND r.position = ?`)
+    .bind(device, id, position).first();
+  if (!row) return problem("Reference image not found.", 404);
+  return new Response(Uint8Array.fromBase64(row.png), { headers: {
+    "Content-Type": "image/png", "X-Content-Type-Options": "nosniff",
+    "Cache-Control": "no-store", "ETag": '"' + row.sha256 + '"'
   } });
 }
 
@@ -269,6 +327,24 @@ async function evolve(request, env, device) {
   return wallet(env, device);
 }
 
+function displayLabel(value) {
+  if (value == null) return null;
+  if (typeof value !== "string") return undefined;
+  const trimmed = value.trim();
+  if (trimmed === "") return null;
+  if (trimmed.length > 32 || !/^[\p{L}\p{N}][\p{L}\p{M}\p{N} .,’'&:()!\/–—-]*$/u.test(trimmed)) return undefined;
+  return trimmed;
+}
+
+function publicationLabels(data) {
+  const edition = displayLabel(data.edition);
+  const region = displayLabel(data.region);
+  const error = edition === undefined || region === undefined
+    ? problem("Use up to 32 characters for each edition or region label.", 400)
+    : null;
+  return { edition, region, error };
+}
+
 async function publish(request, env, device, id) {
   const data = await limitedJSON(request, 1024);
   if (typeof data?.name !== "string" || data.name.length < 2 || data.name.length > 24 ||
@@ -276,34 +352,48 @@ async function publish(request, env, device, id) {
       !elementOptions.includes(data.element) || !Number.isInteger(data.stage) || !stageNames[data.stage]) {
     return problem("Give your creature a name before publishing.", 400);
   }
-  const [entry] = await env.DB.batch([
+  const { edition, region, error } = publicationLabels(data);
+  if (error) return error;
+
+  const statements = [
     env.DB.prepare(`INSERT INTO gallery_entries(id, name, element, stage, created)
       SELECT id, ?, ?, ?, ? FROM portraits WHERE id = ? AND pass_hash = ? AND state = 'ready'
       ON CONFLICT(id) DO UPDATE SET name = excluded.name, element = excluded.element, stage = excluded.stage`)
       .bind(data.name, data.element, stageNames[data.stage], seconds(), id, device),
     env.DB.prepare("UPDATE portraits SET published = 1 WHERE id = ? AND pass_hash = ? AND state = 'ready'")
       .bind(id, device)
-  ]);
+  ];
+  const setEdition = Object.hasOwn(data, "edition");
+  const setRegion = Object.hasOwn(data, "region");
+  if (setEdition || setRegion) {
+    statements.push(env.DB.prepare(`INSERT INTO portrait_renders(portrait_id, edition, region)
+      SELECT id, ?1, ?2 FROM portraits WHERE id = ?3 AND pass_hash = ?4 AND state = 'ready'
+      ON CONFLICT(portrait_id) DO UPDATE SET
+        edition = CASE WHEN ?5 THEN excluded.edition ELSE portrait_renders.edition END,
+        region = CASE WHEN ?6 THEN excluded.region ELSE portrait_renders.region END`)
+      .bind(edition, region, id, device, Number(setEdition), Number(setRegion)));
+  }
+  const [entry] = await env.DB.batch(statements);
   return entry.meta.changes ? json({ id, published: true }) : problem("Generate a portrait before publishing.", 404);
 }
 
 async function router(request, env, ctx) {
-  const { pathname } = new URL(request.url);
+  const { pathname, searchParams } = new URL(request.url);
   const method = request.method;
-  if (pathname === "/health" && method === "GET") return json({ ok: true, configured: !!env.PORTRAIT_ADMIN_KEY });
+  if (pathname === "/health" && method === "GET") return json({ ok: true, configured: !!env.PORTRAIT_ADMIN_KEY, renderReferences: true });
   if (pathname === "/passes" && method === "POST") return mint(request, env);
   if (pathname === "/grants" && method === "POST") return issueReward(request, env);
   if (pathname === "/gallery" && method === "GET") {
-    const entries = await env.DB.prepare("SELECT id, name, element, stage FROM gallery_entries ORDER BY created DESC, id LIMIT 100").all();
+    const entries = await env.DB.prepare(selectGalleryCards + " ORDER BY g.created DESC, g.id LIMIT 100").all();
     return json(entries.results);
   }
   const entryId = pathname.startsWith("/gallery/") ? pathname.slice(9) : "";
   if (uuid.test(entryId) && method === "GET") {
-    const entry = await env.DB.prepare("SELECT id, name, element, stage FROM gallery_entries WHERE id = ?").bind(entryId).first();
+    const entry = await env.DB.prepare(selectGalleryCards + " WHERE g.id = ?").bind(entryId).first();
     return entry ? json(entry) : problem("Creature not found.", 404);
   }
 
-  const route = /^\/portraits\/([a-f0-9-]+)(\/(?:image|publish))?$/.exec(pathname);
+  const route = /^\/portraits\/([a-f0-9-]+)(\/(?:image|publish|reference\/([0-9]+)))?$/.exec(pathname);
   if (route && uuid.test(route[1]) && route[2] === "/image" && method === "GET" && !auth(request)) {
     const row = await env.DB.prepare("SELECT image FROM portraits WHERE id = ? AND published = 1").bind(route[1]).first();
     return picture(row, true);
@@ -319,6 +409,7 @@ async function router(request, env, ctx) {
   if (pathname === "/redeem" && method === "POST") return redeem(request, env, passHash);
   if (pathname === "/evolve" && method === "POST") return evolve(request, env, passHash);
   if (pathname === "/portraits" && method === "POST") return generate(request, env, ctx, passHash);
+  if (pathname === "/portraits" && method === "GET") return portraitHistory(env, passHash, searchParams);
   if (!route || !uuid.test(route[1])) return problem("Portrait not found.", 404);
   const id = route[1];
   if (route[2] === "/publish" && method === "POST") return publish(request, env, passHash, id);
@@ -327,13 +418,12 @@ async function router(request, env, ctx) {
       .bind(id, passHash).first();
     return picture(row, false);
   }
-  if (!route[2] && method === "GET") {
-    const row = await env.DB.prepare("SELECT id, state, created FROM portraits WHERE id = ? AND pass_hash = ?")
-      .bind(id, passHash).first();
-    if (!row) return problem("Portrait not found.", 404);
-    const state = row.state === "pending" && row.created < seconds() - 180 ? "failed" : row.state;
-    return json({ id: row.id, state });
+  if (route[3] !== undefined && method === "GET") {
+    const position = Number(route[3]);
+    if (!Number.isSafeInteger(position)) return problem("Reference image not found.", 404);
+    return originalReference(env, passHash, id, position);
   }
+  if (!route[2] && method === "GET") return portraitDetails(env, passHash, id);
   return problem("Portrait not found.", 404);
 }
 

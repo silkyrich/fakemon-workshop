@@ -31,6 +31,10 @@
 	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Let you change your creature with short spoken commands.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Recognize creature commands on this iPad.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

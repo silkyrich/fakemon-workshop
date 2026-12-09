@@ -28,6 +28,37 @@ enum CreatureColour: String, CaseIterable, Codable, Sendable {
     case fern = "Fern", gold = "Gold", ember = "Ember", coral = "Coral", mist = "Mist"
     case tide = "Tide", iris = "Iris", cloud = "Cloud", slate = "Slate", sand = "Sand"
 
+    case mint = "Mint"
+    case teal = "Teal"
+    case lime = "Lime"
+    case emerald = "Emerald"
+    case forest = "Forest"
+    case olive = "Olive"
+    case lemon = "Lemon"
+    case amber = "Amber"
+    case copper = "Copper"
+    case chocolate = "Chocolate"
+    case rust = "Rust"
+    case cherry = "Cherry"
+    case crimson = "Crimson"
+    case rose = "Rose"
+    case magenta = "Magenta"
+    case plum = "Plum"
+    case lavender = "Lavender"
+    case royalBlue = "Royal Blue"
+    case navy = "Navy"
+    case iceBlue = "Ice Blue"
+    case turquoise = "Turquoise"
+    case black = "Black"
+    case silver = "Silver"
+    case white = "White"
+
+    static let warm: [Self] = [.lemon, .gold, .amber, .ember, .copper, .rust, .cherry, .crimson,
+                               .coral, .rose, .magenta, .plum, .iris, .lavender]
+    static let cool: [Self] = [.lime, .mint, .fern, .emerald, .forest, .olive, .teal,
+                               .mist, .turquoise, .iceBlue, .tide, .royalBlue, .navy]
+    static let neutral: [Self] = [.white, .cloud, .silver, .slate, .black, .sand, .chocolate]
+
     var paint: Color {
         switch self {
         case .fern: Color(red: 0.50, green: 0.78, blue: 0.48)
@@ -40,8 +71,39 @@ enum CreatureColour: String, CaseIterable, Codable, Sendable {
         case .cloud: Color(red: 0.90, green: 0.94, blue: 0.98)
         case .slate: Color(red: 0.45, green: 0.50, blue: 0.68)
         case .sand: Color(red: 0.80, green: 0.66, blue: 0.48)
+        case .mint: colour(0xA0E6AD)
+        case .teal: colour(0x22B9A8)
+        case .lime: colour(0xA5D83E)
+        case .emerald: colour(0x16A363)
+        case .forest: colour(0x2D694A)
+        case .olive: colour(0x828B39)
+        case .lemon: colour(0xF6E957)
+        case .amber: colour(0xFFB92F)
+        case .copper: colour(0xB96639)
+        case .chocolate: colour(0x754831)
+        case .rust: colour(0xBA4934)
+        case .cherry: colour(0xE34350)
+        case .crimson: colour(0xB92143)
+        case .rose: colour(0xF27998)
+        case .magenta: colour(0xD846BF)
+        case .plum: colour(0x764493)
+        case .lavender: colour(0xCBB0F3)
+        case .royalBlue: colour(0x4B6DEA)
+        case .navy: colour(0x263B76)
+        case .iceBlue: colour(0xBCE5F8)
+        case .turquoise: colour(0x59D8DD)
+        case .black: colour(0x232630)
+        case .silver: colour(0xA7AFBB)
+        case .white: colour(0xFAFCFF)
         }
     }
+
+    private func colour(_ rgb: UInt32) -> Color {
+        Color(red: Double((rgb >> 16) & 255) / 255,
+              green: Double((rgb >> 8) & 255) / 255,
+              blue: Double(rgb & 255) / 255)
+    }
+
 }
 
 enum Part: String, CaseIterable, Codable, Sendable {
@@ -83,13 +145,27 @@ enum Part: String, CaseIterable, Codable, Sendable {
     }
 }
 
+struct Sculpt: Codable, Equatable, Sendable {
+    var width = 0.5
+    var height = 0.5
+    var cheek = 0.5
+    var eyeSpread = 0.5
+    var jaw = 0.5
+    var seed: Int = 0
+
+    var isValid: Bool {
+        [width, height, cheek, eyeSpread, jaw].allSatisfy { (0...1).contains($0) }
+    }
+}
+
 struct Design: Codable, Equatable, Sendable {
     var type: Element = .grove
     var colours: [CreatureColour] = [.fern, .gold]
     var parts = ["body": "bean", "head": "horns", "eyes": "big", "mouth": "fang", "tail": "fluff", "pattern": "spots"]
+    var sculpt: Sculpt?
 
     var isValid: Bool {
-        colours.count == 2 && Part.allCases.allSatisfy { part in
+        colours.count == 2 && (sculpt?.isValid ?? true) && Part.allCases.allSatisfy { part in
             parts[part.rawValue].map(part.options.contains) ?? false
         }
     }
@@ -117,6 +193,9 @@ struct Creature: Identifiable, Codable, Equatable, Sendable {
     var stage: Growth = .hatchling
     var portrait: String?
     var presentation: URL?
+    var editions: Set<UUID>?
+    var portraitEdition: String?
+    var region: String?
 
     var cleanName: String { name.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
 
@@ -131,17 +210,22 @@ struct Creature: Identifiable, Codable, Equatable, Sendable {
         self.design = design
         portrait = nil
         presentation = nil
+        portraitEdition = nil
     }
 }
 
-enum ArtStyle: String, CaseIterable, Identifiable {
-    case animated, field, card
+enum ArtStyle: String, CaseIterable, Codable, Identifiable {
+    case animated, field, card, manga, clay, pixel, storybook
     var id: String { rawValue }
     var title: String {
         switch self {
         case .animated: "Animated adventure"
         case .field: "Field guide painting"
         case .card: "Collectible card"
+        case .manga: "Manga Ink"
+        case .clay: "Clay Diorama"
+        case .pixel: "Pixel Arcade"
+        case .storybook: "Storybook"
         }
     }
 }
@@ -157,4 +241,10 @@ enum IdeaGoal: String, CaseIterable, Identifiable {
         case .surprise: "Surprise me"
         }
     }
+}
+
+struct StudioEdition: Identifiable, Codable, Equatable {
+    var id = UUID()
+    var name: String
+    var style: ArtStyle
 }
