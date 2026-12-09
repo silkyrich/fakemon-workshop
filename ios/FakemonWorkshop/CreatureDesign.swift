@@ -195,6 +195,7 @@ struct Creature: Identifiable, Codable, Equatable, Sendable {
     var presentation: URL?
     var editions: Set<UUID>?
     var portraitEdition: String?
+    var portraitStyle: ArtStyle?
     var region: String?
 
     var cleanName: String { name.split(whereSeparator: \.isWhitespace).joined(separator: " ") }
@@ -211,6 +212,7 @@ struct Creature: Identifiable, Codable, Equatable, Sendable {
         portrait = nil
         presentation = nil
         portraitEdition = nil
+        portraitStyle = nil
     }
 }
 

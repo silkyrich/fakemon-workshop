@@ -14,6 +14,8 @@ struct WorkshopView: View {
     @State private var editionTitle = ""
     @State private var editionStyle = ArtStyle.field
     @State private var regionTitle = ""
+    @State private var publicationDex = ""
+    @State private var publicationStyle: ArtStyle?
     @State private var voiceUndo: (creature: UUID, previous: Design, applied: Design)?
     @State private var tab = Part.body
     @State private var mode = StudioMode.sculpt
@@ -274,8 +276,7 @@ struct WorkshopView: View {
         } else if draft.portrait != nil {
             Button("Publish", systemImage: "arrow.up.right.square") {
                 if renderReferences {
-                    regionTitle = draft.region ?? ""
-                    present(.publication)
+                    openPublication()
                 } else {
                     confirmPublication = true
                 }
@@ -705,18 +706,37 @@ struct WorkshopView: View {
                         .buttonStyle(.glassProminent)
                         .disabled(cleanedLabel(editionTitle, limit: 28) == nil)
                 case .publication:
-                    if let edition = draft.portraitEdition {
-                        LabeledContent("Dex", value: edition)
+                    if let publicationStyle {
+                        LabeledContent("Art style", value: publicationStyle.title)
+                    }
+                    TextField("Dex name", text: $publicationDex)
+                        .textFieldStyle(.roundedBorder)
+                    if let matchingEdition, let publicationStyle, matchingEdition.style != publicationStyle {
+                        Text("That Dex uses \(matchingEdition.style.title). Choose a Dex for \(publicationStyle.title).")
+                            .font(.callout).foregroundStyle(.orange)
+                    }
+                    let compatibleDexes = editions.filter { $0.style == publicationStyle }
+                    if !compatibleDexes.isEmpty {
+                        Menu("Choose an existing Dex", systemImage: "books.vertical") {
+                            ForEach(compatibleDexes) { edition in
+                                Button(edition.name) { publicationDex = edition.name }
+                            }
+                        }
+                        .buttonStyle(.glass)
                     }
                     TextField("Region (optional)", text: $regionTitle)
                         .textFieldStyle(.roundedBorder)
                     Button("Publish field card", systemImage: "arrow.up.right.square") {
                         draft.region = cleanedLabel(regionTitle, limit: 28)
+                        draft.portraitEdition = cleanedLabel(publicationDex, limit: 28)
+                        draft.portraitStyle = publicationStyle
                         run { try await publish() }
                     }
                     .buttonStyle(.glassProminent)
-                    .disabled(activity || (!regionTitle.isEmpty && cleanedLabel(regionTitle, limit: 28) == nil))
-                    Text("The creature’s name, region and finished illustration will be public.")
+                    .disabled(activity || cleanedLabel(publicationDex, limit: 28) == nil ||
+                              (!regionTitle.isEmpty && cleanedLabel(regionTitle, limit: 28) == nil) ||
+                              (matchingEdition != nil && publicationStyle != nil && matchingEdition?.style != publicationStyle))
+                    Text("The creature’s name, Dex, region and finished illustration will be public.")
                         .font(.footnote).foregroundStyle(.secondary)
                 case .history:
                     if illustrations.isEmpty && !activity {
@@ -726,6 +746,7 @@ struct WorkshopView: View {
                         Button {
                             draft.portrait = entry.id
                             draft.portraitEdition = entry.edition
+                            draft.portraitStyle = ArtStyle(rawValue: entry.style)
                             draft.region = entry.region ?? draft.region
                             draft.presentation = entry.published ? WorkshopService.fieldCard(entry.id) : nil
                             saveDraft(addToCurrentEdition: false)
@@ -948,6 +969,27 @@ struct WorkshopView: View {
         return nil
     }
 
+    private var matchingEdition: StudioEdition? {
+        guard let title = cleanedLabel(publicationDex, limit: 28) else { return nil }
+        return editions.first { $0.name.caseInsensitiveCompare(title) == .orderedSame }
+    }
+
+    private func openPublication() {
+        regionTitle = draft.region ?? ""
+        publicationStyle = draft.portraitStyle
+        publicationDex = draft.portraitEdition ?? draft.portraitStyle?.title ?? ""
+        present(.publication)
+        guard publicationStyle == nil, let key, let portrait = draft.portrait else { return }
+        Task {
+            guard let detail: WorkshopService.Portrait = try? await WorkshopService.get("portraits/" + portrait, key: key),
+                  let rawStyle = detail.provenance?.style,
+                  let verifiedStyle = ArtStyle(rawValue: rawStyle),
+                  panel == .publication, draft.portrait == portrait else { return }
+            publicationStyle = verifiedStyle
+            if publicationDex.isEmpty { publicationDex = verifiedStyle.title }
+        }
+    }
+
     private func cleanedLabel(_ entered: String, limit: Int) -> String? {
         let title = entered.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         guard (2...limit).contains(title.count),
@@ -964,12 +1006,31 @@ struct WorkshopView: View {
         }
         let edition = StudioEdition(name: title, style: editionStyle)
         editions.append(edition)
-        if let data = try? JSONEncoder().encode(editions) {
-            UserDefaults.standard.set(data, forKey: "fakemon.editions")
-        }
+        storeEditions()
         activeEdition = edition.id
         artStyle = edition.style
         panel = nil
+    }
+
+    private func storeEditions() {
+        if let data = try? JSONEncoder().encode(editions) {
+            UserDefaults.standard.set(data, forKey: "fakemon.editions")
+        }
+    }
+
+    private func fileInDex(named name: String, style: ArtStyle) {
+        let edition: StudioEdition
+        if let existing = editions.first(where: { $0.name.caseInsensitiveCompare(name) == .orderedSame }) {
+            guard existing.style == style else { return }
+            edition = existing
+        } else {
+            edition = StudioEdition(name: name, style: style)
+            editions.append(edition)
+            storeEditions()
+        }
+        var membership = draft.editions ?? []
+        membership.insert(edition.id)
+        draft.editions = membership
     }
 
     private func edit(_ creature: Creature) {
@@ -988,6 +1049,7 @@ struct WorkshopView: View {
             sketch = next
             draft.portrait = nil
             draft.portraitEdition = nil
+            draft.portraitStyle = nil
             draft.presentation = nil
         } catch {
             notice = "The sketch could not be saved on this iPad."
@@ -1042,6 +1104,7 @@ struct WorkshopView: View {
         draft.stage = next
         draft.portrait = nil
         draft.portraitEdition = nil
+        draft.portraitStyle = nil
         draft.presentation = nil
         saveDraft()
         notice = "\(draft.name) evolved into a \(next.title)."
@@ -1089,6 +1152,7 @@ struct WorkshopView: View {
         guard portrait.state == "ready" else { throw WorkshopError("The portrait service couldn’t finish this one. Try again.") }
         draft.portrait = portrait.id
         draft.portraitEdition = editionName
+        draft.portraitStyle = artStyle
         draft.presentation = nil
         saveDraft()
         panel = nil
@@ -1106,6 +1170,9 @@ struct WorkshopView: View {
                                                  region: renderReferences ? (draft.region ?? "") : nil)
         let result: WorkshopService.Published = try await WorkshopService.post("portraits/" + portrait + "/publish", key: key, input: input)
         draft.presentation = WorkshopService.fieldCard(result.id)
+        if let name = draft.portraitEdition, let style = draft.portraitStyle {
+            fileInDex(named: name, style: style)
+        }
         saveDraft(addToCurrentEdition: false)
         panel = nil
         notice = "Published to the field guide."

@@ -28,13 +28,19 @@ enum WorkshopService {
         let state: String
         let created: Double
         let published: Bool
+        let style: String
         let styleTitle: String
         let edition: String?
         let region: String?
     }
     struct Wallet: Decodable { let credits: Int }
     struct Grant: Decodable { let code: String }
-    struct Portrait: Decodable { let id: String; let state: String }
+    struct Portrait: Decodable {
+        struct Provenance: Decodable { let style: String? }
+        let id: String
+        let state: String
+        let provenance: Provenance?
+    }
     struct Published: Decodable { let id: String; let published: Bool }
     struct Empty: Encodable {}
     struct Reward: Encodable { let code: String }
